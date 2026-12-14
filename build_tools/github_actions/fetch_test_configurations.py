@@ -12,6 +12,8 @@ Outputs (written to $GITHUB_OUTPUT):
       - components: JSON array of component configs for the regular test matrix
         (excludes sanity, which is nested separately above).
       - platform: lowercase OS name derived from RUNNER_OS.
+      - collector_runner: small Linux CPU runner label (from ci-config) for
+        collecting and uploading structured test outputs.
 
 Required environment variables:
   - RUNNER_OS (https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/store-information-in-variables#detecting-the-operating-system)
@@ -40,6 +42,7 @@ from amdgpu_family_matrix import (
     get_all_families_for_trigger_types,
     get_cpu_test_runner,
     pool_with_apptainer,
+    select_build_runner,
     select_weighted_label,
 )
 
@@ -2224,10 +2227,14 @@ def compute_test_configurations(
     )
     output_matrix = [c for c in all_components if c.get("job_name") != "sanity"]
 
+    collector_runner = (
+        select_build_runner("linux", "release", size="small") or "ubuntu-26.04"
+    )
     return {
         "sanity_component": sanity_component,
         "components": output_matrix,
         "platform": platform,
+        "collector_runner": collector_runner,
     }
 
 

@@ -1628,6 +1628,7 @@ class FetchTestConfigurationsTest(unittest.TestCase):
     def test_platform_is_emitted(self):
         fetch_test_configurations.run()
         self.assertEqual(self._get_test_config()["platform"], "linux")
+        self.assertTrue(self._get_test_config()["collector_runner"])
 
     def test_container_images_are_sha256_pinned(self):
         # Check the full matrix, including jobs filtered out for a given run.
