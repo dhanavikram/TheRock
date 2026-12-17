@@ -791,33 +791,6 @@ test_matrix = {
             ],
         },
     },
-    # hipBLASLt's quick tests on emulated gfx1250 (rocjitsu), on CPU runners. Runs
-    # only with the ci:run-rocjitsu label, and is advisory for now.
-    "hipblaslt-rocjitsu": {
-        "job_name": "hipblaslt-rocjitsu",
-        # Selected by test:hipblaslt and hipBLASLt changes, like hipblaslt.
-        "base_project": "hipblaslt",
-        "fetch_artifact_args": "--blas --tests --rocjitsu",
-        # Shards take about 6 minutes, one with a slow test about 15.
-        "timeout_minutes": 30,
-        # Always hipBLASLt's quick set. Each test holds about 1 to 1.5 GB of host
-        # RAM until its process exits, so a shard runs as 130 processes of about
-        # 10 tests, several at once.
-        "test_script": (
-            f"python {_get_script_path('rocjitsu_runner.py')} "
-            "--config gfx1250_mi455x.json --batches 130 --parallel 6 "
-            "--time-budget-minutes 25 --script "
-            f"'TEST_COMPONENT=hipblaslt TEST_TYPE=quick python {_get_script_path('test_runner.py')}'"
-        ),
-        "platform": ["linux"],
-        "linux_cpu_runner": True,
-        "cpu_runner_pool": "default",
-        "rocjitsu": True,
-        "include_family": {"linux": ["gfx125X-dcgpu"]},
-        "skip_build_variant": ["asan", "host-asan", "asan-debug", "host-asan-debug"],
-        "expect_failure": {"linux": ["gfx125X-dcgpu"]},
-        "total_shards_dict": {"linux": 3},
-    },
     # The hipBLASLt clients ship the runner and define the supported emulated
     # devices. The two small workloads fit in the quick tier. Keep the test
     # advisory during rollout and exclude ASAN builds until their instrumented

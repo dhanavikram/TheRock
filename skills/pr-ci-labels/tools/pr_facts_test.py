@@ -132,7 +132,7 @@ class EmulationFactsTest(unittest.TestCase):
         emulation = pf.emulation_facts()
         self.assertIn("gfx125x", emulation["families"])
         self.assertIn("gfx125x", emulation["default_families"])
-        self.assertEqual(emulation["entries"].get("hipblaslt-rocjitsu"), "hipblaslt")
+        self.assertIsInstance(emulation["entries"], dict)
 
     def test_touched_projects_pick_their_emulated_entries(self):
         emulation = {

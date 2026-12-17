@@ -65,12 +65,38 @@ flowchart LR
 
 Add an entry to `test_matrix` in
 [`fetch_test_configurations.py`](../../build_tools/github_actions/fetch_test_configurations.py),
-named `<component>-rocjitsu`. `hipblaslt-rocjitsu` is the example:
+named `<component>-rocjitsu`. For example, hipBLASLt's quick tests on emulated
+gfx1250:
+
+```python
+"hipblaslt-rocjitsu": {
+    "job_name": "hipblaslt-rocjitsu",
+    "base_project": "hipblaslt",
+    "fetch_artifact_args": "--blas --tests --rocjitsu",
+    "timeout_minutes": 30,
+    "test_script": (
+        f"python {_get_script_path('rocjitsu_runner.py')} "
+        "--config gfx1250_mi455x.json --batches 130 --parallel 6 "
+        "--time-budget-minutes 25 --script "
+        f"'TEST_COMPONENT=hipblaslt TEST_TYPE=quick python {_get_script_path('test_runner.py')}'"
+    ),
+    "platform": ["linux"],
+    "linux_cpu_runner": True,
+    "cpu_runner_pool": "default",
+    "rocjitsu": True,
+    "include_family": {"linux": ["gfx125X-dcgpu"]},
+    "skip_build_variant": ["asan", "host-asan", "asan-debug", "host-asan-debug"],
+    "expect_failure": {"linux": ["gfx125X-dcgpu"]},
+    "total_shards_dict": {"linux": 3},
+},
+```
+
+The keys that matter:
 
 - `"rocjitsu": True`, so the entry runs only for the families `ci:run-rocjitsu`
   emulates, and keeps its shards on the quick tier.
 - `"linux_cpu_runner": True`, and a `"cpu_runner_pool"` with enough cores and
-  memory (`"default"` for hipBLASLt).
+  memory.
 - `"base_project"`: the component, so its `test:` label and its changes select
   the entry.
 - `"include_family"` for the families its emulator config covers,
@@ -112,8 +138,7 @@ except runners:
    then builds it and runs its emulated tests.
 1. A rocjitsu config for it, in `emulation/rocjitsu/configs/` in rocm-systems.
 1. Test entries that use that config. Each emulated entry names its emulator
-   config and families (`hipblaslt-rocjitsu` is gfx1250 only), so a new GPU
-   needs its own entries for now.
+   config and families, so a new GPU needs its own entries for now.
 
 ## Running locally
 
